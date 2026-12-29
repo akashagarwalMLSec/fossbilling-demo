@@ -117,17 +117,10 @@ class Service
     {
         $this->di['mod_service']('Staff')->checkPermissionsAndThrowException('security', 'run_checks');
 
-        $class = "Box\Mod\Security\Checks\\$checkID";
-        if (!class_exists($class)) {
-            throw new InformationException('The check :checkName: does not exist.', [':checkName:' => $checkID]);
-        }
-
-        $check = new $class();
-        if (method_exists($check, 'setDi')) {
-            $check->setDi($this->di);
-        }
+        $checks = $this->getAllChecks();
+        $check = $checks[$checkID] ?? null;
         if (!$check instanceof CheckInterface) {
-            throw new InformationException('The check :checkName: does not seem to be a valid check.', [':checkName:' => $checkID]);
+            throw new InformationException('The check :checkName: does not exist.', [':checkName:' => $checkID]);
         }
 
         $result = json_decode(json_encode($check->performCheck()), true);
